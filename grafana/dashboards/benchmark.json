@@ -1,0 +1,89 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    { "type": "row", "title": "Benchmark Operations", "collapsed": false, "panels": [], "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0} },
+    {
+      "type": "graph",
+      "title": "Total Inserts over Time",
+      "targets": [
+        { "expr": "increase(benchmark_ops_total{op='insert'}[$__interval])", "legendFormat": "{{db}}", "refId": "A" }
+      ],
+      "xaxis": { "show": true },
+      "yaxis": { "format": "ops", "label": "ops/sec", "min": 0 }
+    },
+    {
+      "type": "graph",
+      "title": "Query Operations (ops/sec)",
+      "targets": [
+        { "expr": "sum by(db) (rate(benchmark_ops_total{op='query'}[1m]))", "legendFormat": "{{db}}", "refId": "A" }
+      ],
+      "xaxis": { "show": true },
+      "yaxis": { "format": "ops", "label": "ops/sec", "min": 0 }
+    },
+    { "type": "row", "title": "Operation Duration", "collapsed": false, "panels": [], "gridPos": {"h": 1, "w": 24, "x": 0, "y": 8} },
+    {
+      "type": "graph",
+      "title": "Insert Duration p95/p99 (s) (per-op)",
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, db) (rate(benchmark_op_seconds_bucket{op='insert'}[5m])))", "legendFormat": "p95 {{db}}", "refId": "A" },
+        { "expr": "histogram_quantile(0.99, sum by (le, db) (rate(benchmark_op_seconds_bucket{op='insert'}[5m])))", "legendFormat": "p99 {{db}}", "refId": "B" }
+      ],
+      "xaxis": { "show": true },
+      "yaxis": { "format": "s", "label": "seconds (per op)", "min": 0 }
+    },
+    {
+      "type": "graph",
+      "title": "Query Duration p95/p99 (s) (per-op)",
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, db) (rate(benchmark_op_seconds_bucket{op='query'}[5m])))", "legendFormat": "p95 {{db}}", "refId": "A" },
+        { "expr": "histogram_quantile(0.99, sum by (le, db) (rate(benchmark_op_seconds_bucket{op='query'}[5m])))", "legendFormat": "p99 {{db}}", "refId": "B" }
+      ],
+      "xaxis": { "show": true },
+      "yaxis": { "format": "s", "label": "seconds (per op)", "min": 0 }
+    },
+    {
+      "type": "graph",
+      "title": "Last Insert Duration (s) (per-op)",
+      "targets": [
+        { "expr": "benchmark_last_seconds{op='insert', db='mongo'}", "legendFormat": "Mongo", "refId": "A" },
+        { "expr": "benchmark_last_seconds{op='insert', db='clickhouse'}", "legendFormat": "ClickHouse", "refId": "B" }
+      ],
+      "xaxis": { "show": true },
+      "yaxis": { "format": "s", "label": "seconds (per op)", "min": 0 }
+    },
+    {
+      "type": "graph",
+      "title": "Last Query Duration (s) (per-op)",
+      "targets": [
+        { "expr": "benchmark_last_seconds{op='query', db='mongo'}", "legendFormat": "Mongo", "refId": "A" },
+        { "expr": "benchmark_last_seconds{op='query', db='clickhouse'}", "legendFormat": "ClickHouse", "refId": "B" }
+      ],
+      "xaxis": { "show": true },
+      "yaxis": { "format": "s", "label": "seconds (per op)", "min": 0 }
+    },
+    { "type": "row", "title": "Data Size", "collapsed": false, "panels": [], "gridPos": {"h": 1, "w": 24, "x": 0, "y": 32} },
+    {
+      "type": "graph",
+      "title": "DB Size (Bytes)",
+      "targets": [
+        { "expr": "benchmark_data_bytes{db='mongo'}", "legendFormat": "Mongo (storage+index)", "refId": "A" },
+        { "expr": "benchmark_data_bytes{db='clickhouse'}", "legendFormat": "ClickHouse (bytes_on_disk)", "refId": "B" }
+      ],
+      "xaxis": { "show": true },
+      "yaxis": { "format": "bytes", "label": "Size" }
+    }
+  ],
+  "schemaVersion": 36,
+  "style": "dark",
+  "tags": [],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Mongo vs ClickHouse Benchmark (per-op normalized)",
+  "version": 1
+}
